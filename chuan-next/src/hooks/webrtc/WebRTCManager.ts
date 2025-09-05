@@ -39,12 +39,6 @@ export class WebRTCManager extends EventEmitter {
     super();
     
     this.config = {
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
-        { urls: 'stun:global.stun.twilio.com:3478' },
-      ],
       iceCandidatePoolSize: 10,
       chunkSize: 256 * 1024,
       maxRetries: 5,
@@ -93,6 +87,30 @@ export class WebRTCManager extends EventEmitter {
     this.messageRouter = new MessageRouter();
 
     this.setupEventHandlers();
+    this.initIceServers();
+  }
+
+  private async initIceServers() {
+    try {
+      const res = await fetch('/api/webrtc/ice-servers');
+      const data = await res.json();
+      if (data.success && Array.isArray(data.iceServers)) {
+        this.config.iceServers = data.iceServers;
+      } else {
+        this.setDefaultIceServers();
+      }
+    } catch (e) {
+      this.setDefaultIceServers();
+    }
+  }
+
+  private setDefaultIceServers() {
+    this.config.iceServers = [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:global.stun.twilio.com:3478' },
+    ];
   }
 
   private setupEventHandlers(): void {

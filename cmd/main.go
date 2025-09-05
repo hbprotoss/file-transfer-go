@@ -66,6 +66,9 @@ func main() {
 	r.Get("/api/room-info", h.WebRTCRoomStatusHandler)
 	r.Get("/api/webrtc-room-status", h.WebRTCRoomStatusHandler)
 
+	// ICE servers 配置 API
+	r.Get("/api/webrtc/ice-servers", h.IceServersHandler)
+
 	// 构建服务器地址
 	addr := fmt.Sprintf(":%d", *port)
 

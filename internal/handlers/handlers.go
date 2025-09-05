@@ -4,18 +4,46 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
+	"strings"
 
 	"chuan/internal/services"
 )
 
 type Handler struct {
 	webrtcService *services.WebRTCService
+	turnServers   []map[string]interface{}
 }
 
 func NewHandler() *Handler {
 	return &Handler{
 		webrtcService: services.NewWebRTCService(),
+		turnServers:   initTurnServers(),
 	}
+}
+
+func initTurnServers() []map[string]interface{} {
+	// 从环境变量中加载 TURN 服务器信息，逗号分隔的服务器列表
+	serverStr := os.Getenv("TURN_SERVERS")
+	if serverStr == "" {
+		return []map[string]interface{}{}
+	}
+	servers := []map[string]interface{}{}
+	for _, server := range strings.Split(serverStr, ",") {
+		servers = append(servers, map[string]interface{}{
+			"urls": strings.TrimSpace(server),
+		})
+	}
+	return servers
+}
+
+// ICE servers 配置 API
+func (h *Handler) IceServersHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"success":    true,
+		"iceServers": h.turnServers,
+	})
 }
 
 // HandleWebRTCWebSocket 处理WebRTC信令WebSocket连接

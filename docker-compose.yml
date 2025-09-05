@@ -18,4 +18,9 @@ services:
     image: matrixseven/file-transfer-go:latest
     ports:
       - "8080:8080"
+    environment:
+      - TURN_HOST=${TURN_HOST}
+      - TURN_PORT=${TURN_PORT}
+      - TURN_USERNAME=${TURN_USERNAME}
+      - TURN_PASSWORD=${TURN_PASSWORD}
     restart: unless-stopped
